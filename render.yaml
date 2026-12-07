@@ -1,0 +1,49 @@
+# One-tap deploy on Render: New -> Blueprint -> pick this repository.
+# Creates the web server and its own PostgreSQL database for Mahalaxmi Agro Services.
+databases:
+  - name: mahalaxmi-db
+    databaseName: mahalaxmi_agro
+    user: mahalaxmi
+    plan: free
+
+services:
+  - type: web
+    name: mahalaxmi-agro
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    # Creates the tables on every start (safe to repeat), then starts the server.
+    startCommand: npx drizzle-kit push --force --config=src/db/drizzle.config.ts && npm start
+    healthCheckPath: /api/app-version
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: SQL_HOST
+        fromDatabase: { name: mahalaxmi-db, property: host }
+      - key: SQL_PORT
+        fromDatabase: { name: mahalaxmi-db, property: port }
+      - key: SQL_DB_NAME
+        fromDatabase: { name: mahalaxmi-db, property: database }
+      - key: SQL_USER
+        fromDatabase: { name: mahalaxmi-db, property: user }
+      - key: SQL_PASSWORD
+        fromDatabase: { name: mahalaxmi-db, property: password }
+      - key: SQL_ADMIN_USER
+        fromDatabase: { name: mahalaxmi-db, property: user }
+      - key: SQL_ADMIN_PASSWORD
+        fromDatabase: { name: mahalaxmi-db, property: password }
+      - key: SQL_SSL
+        value: "true"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: OWNER_LOGIN_ID
+        value: nevse
+      # Render asks you to type this when you create the service. Pick a strong one.
+      - key: OWNER_INITIAL_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GOOGLE_MAPS_API_KEY
+        sync: false

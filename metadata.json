@@ -1,0 +1,6 @@
+{
+  "name": "Mahalaxmi Agro Services",
+  "description": "Fertilizers, pesticides, seeds and farm supplies from Mahalaxmi Agro Services, Wathar Phata. Catalogue, stock and crop advice.",
+  "requestFramePermissions": ["microphone", "camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
